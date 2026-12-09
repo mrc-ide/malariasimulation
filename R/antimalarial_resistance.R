@@ -7,8 +7,8 @@
 #' @param timesteps vector of time steps for each update to resistance proportion and resistance outcome probability
 #' @param artemisinin_resistance_proportion vector of updates to the proportions of infections that are artemisinin resistant at time t
 #' @param partner_drug_resistance_proportion vector of updates to the proportions of infections that are partner-drug resistant at time t
-#' @param slow_parasite_clearance_probability vector of updates to the proportion of artemisinin-resistant infections that result in early treatment failure
-#' @param early_treatment_failure_probability vector of updates to the proportion of artemisinin-resistant infections that result in slow parasite clearance
+#' @param slow_parasite_clearance_probability vector of updates to the proportion of artemisinin-resistant infections that result in slow parasite clearance
+#' @param early_treatment_failure_probability vector of updates to the proportion of artemisinin-resistant infections that result in early treatment failure
 #' @param late_clinical_failure_probability vector of updates to the proportion of partner-drug-resistant infections that result in late clinical failure
 #' @param late_parasitological_failure_probability vector of updates to the proportion of partner-drug-resistant infections that result in late parasitological failure
 #' @param reinfection_during_prophylaxis_probability vector of updates to the proportion of partner-drug-resistant infections that result in reinfection during prophylaxis

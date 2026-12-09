@@ -14,6 +14,6 @@ get_antimalarial_resistance_parameters(parameters, drugs, timestep)
 \item{timestep}{the current time step}
 }
 \description{
-Retrieve the resistance parameters associated with the drug each individual receiving clinical
+Retrieve the resistance parameters associated with the drug each individual receiving
 treatment has been administered in the current time step.
 }

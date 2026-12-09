@@ -29,9 +29,9 @@ set_antimalarial_resistance(
 
 \item{partner_drug_resistance_proportion}{vector of updates to the proportions of infections that are partner-drug resistant at time t}
 
-\item{slow_parasite_clearance_probability}{vector of updates to the proportion of artemisinin-resistant infections that result in early treatment failure}
+\item{slow_parasite_clearance_probability}{vector of updates to the proportion of artemisinin-resistant infections that result in slow parasite clearance}
 
-\item{early_treatment_failure_probability}{vector of updates to the proportion of artemisinin-resistant infections that result in slow parasite clearance}
+\item{early_treatment_failure_probability}{vector of updates to the proportion of artemisinin-resistant infections that result in early treatment failure}
 
 \item{late_clinical_failure_probability}{vector of updates to the proportion of partner-drug-resistant infections that result in late clinical failure}
 

@@ -46,11 +46,11 @@ create_mda_listeners <- function(
       a = timestep - max_ages[[time_index]],
       b = timestep - min_ages[[time_index]]
     )$to_vector()
+    
     target <- in_age[sample_intervention(in_age, int_name, coverage, correlations)]
-    
     renderer$render(paste0('n_', int_name, '_treated'), length(target), timestep)
-    treated <- individual::Bitset$new(parameters$human_population)$insert(target)
     
+    treated <- individual::Bitset$new(parameters$human_population)$insert(target)
     to_move <- calculate_successful_treatments(
       parameters,
       treated,
@@ -58,7 +58,7 @@ create_mda_listeners <- function(
       timestep,
       renderer,
       paste0(int_name,"_")
-      )
+    )
     
     update_mass_drug_admin(
       to_move,
@@ -88,7 +88,9 @@ update_mass_drug_admin <- function(
 ){
   
   if (target$successfully_treated$size() > 0) {
-    # Move clinical and detectable asymptomatic into treated
+    
+    # Move successfully treated individuals currently in clinical and detectable asymptomatic 
+    # to treated
     clinical <- variables$state$get_index_of('D')
     asymptomatic <- variables$state$get_index_of('A')
     detectable <- calculate_asymptomatic_detectable(
@@ -98,11 +100,13 @@ update_mass_drug_admin <- function(
       parameters,
       timestep
     )
-    to_treated <- clinical$or(asymptomatic$and(detectable))$and(target$successfully_treated)
+    to_treated <- clinical$
+      or(asymptomatic$and(detectable))$
+      and(target$successfully_treated)
     
-    if(parameters$antimalarial_resistance) {
+    if (parameters$antimalarial_resistance) {
       dt_update_vector <- target$dt_spc_combined[
-        target$successfully_treated$copy()$and(to_treated)$to_vector()
+        bitset_index(target$successfully_treated, to_treated)
       ]
     } else {
       dt_update_vector <- parameters$dt
@@ -118,7 +122,8 @@ update_mass_drug_admin <- function(
       to_treated
     )
     
-    # Move everyone else (susceptible, subpatent, non-detected asymptomatic and treated) to susceptible
+    # Move successfully treated individuals currently in susceptible, subpatent, non-detected
+    # asymptomatic and treated to susceptible:
     other <- target$successfully_treated$copy()$and(to_treated$not(TRUE))
     if (other$size() > 0) {
       update_infection(
@@ -137,7 +142,7 @@ update_mass_drug_admin <- function(
     variables$drug_time$queue_update(timestep, target$successfully_treated)
     
   }
-
+  
   # Update liver stage drug effects
   if(any(parameters$drug_hypnozoite_efficacy > 0)){
     if(target$successfully_treated_hypnozoites$size() > 0){

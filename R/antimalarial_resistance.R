@@ -68,8 +68,12 @@ set_antimalarial_resistance <- function(parameters,
   
   n_drugs <- length(parameters$drug_efficacy)
   
-  if (drug < 1 | drug > n_drugs) {
-    stop('Drug index is invalid, please set drugs using set_drugs')
+  if (length(drug) != 1 ||
+      !is.finite(drug) ||
+      drug != floor(drug) ||
+      drug < 1 ||
+      drug > n_drugs) {
+    stop("Drug index is invalid, please set drugs using set_drugs")
   }
   
   drug_index <- which(parameters$antimalarial_resistance_drug == drug)
@@ -95,7 +99,7 @@ set_antimalarial_resistance <- function(parameters,
 
 #' @title Retrieve resistance parameters
 #' @description
-#' Retrieve the resistance parameters associated with the drug each individual receiving clinical 
+#' Retrieve the resistance parameters associated with the drug each individual receiving 
 #' treatment has been administered in the current time step.
 #' 
 #' @param parameters the model parameters

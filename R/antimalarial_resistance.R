@@ -7,8 +7,8 @@
 #' @param timesteps vector of time steps for each update to resistance proportion and resistance outcome probability
 #' @param artemisinin_resistance_proportion vector of updates to the proportions of infections that are artemisinin resistant at time t
 #' @param partner_drug_resistance_proportion vector of updates to the proportions of infections that are partner-drug resistant at time t
-#' @param slow_parasite_clearance_probability vector of updates to the proportion of artemisinin-resistant infections that result in early treatment failure
-#' @param early_treatment_failure_probability vector of updates to the proportion of artemisinin-resistant infections that result in slow parasite clearance
+#' @param slow_parasite_clearance_probability vector of updates to the proportion of artemisinin-resistant infections that result in slow parasite clearance
+#' @param early_treatment_failure_probability vector of updates to the proportion of artemisinin-resistant infections that result in early treatment failure
 #' @param late_clinical_failure_probability vector of updates to the proportion of partner-drug-resistant infections that result in late clinical failure
 #' @param late_parasitological_failure_probability vector of updates to the proportion of partner-drug-resistant infections that result in late parasitological failure
 #' @param reinfection_during_prophylaxis_probability vector of updates to the proportion of partner-drug-resistant infections that result in reinfection during prophylaxis
@@ -68,8 +68,12 @@ set_antimalarial_resistance <- function(parameters,
   
   n_drugs <- length(parameters$drug_efficacy)
   
-  if (drug < 1 | drug > n_drugs) {
-    stop('Drug index is invalid, please set drugs using set_drugs')
+  if (length(drug) != 1 ||
+      !is.finite(drug) ||
+      drug != floor(drug) ||
+      drug < 1 ||
+      drug > n_drugs) {
+    stop("Drug index is invalid, please set drugs using set_drugs")
   }
   
   drug_index <- which(parameters$antimalarial_resistance_drug == drug)
@@ -95,8 +99,8 @@ set_antimalarial_resistance <- function(parameters,
 
 #' @title Retrieve resistance parameters
 #' @description
-#' Retrieve the resistance parameters associated with the drug each individual receiving clinical 
-#' treatment has been administered in the current time step.
+#' Retrieve the resistance parameters associated with the drug each individual receiving treatment 
+#' has been administered in the current time step.
 #' 
 #' @param parameters the model parameters
 #' @param drugs vector of integers representing the drugs administered to each individual receiving treatment

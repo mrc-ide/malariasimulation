@@ -556,10 +556,10 @@ ls_treatment_prophylaxis_efficacy <- function(
   ## drug prophylaxis may limit formation of new hypnozoite batches
   ls_prophylaxis <- rep(0, bite_infections$size())
   if(any(parameters$drug_hypnozoite_efficacy > 0)){
-
+    
     ls_drug <- variables$ls_drug$get_values(bite_infections)
     ls_medicated <- ls_drug > 0
-
+    
     if (any(ls_medicated)) {
       ls_drug <- ls_drug[ls_medicated]
       ls_drug_time <- variables$ls_drug_time$get_values(bite_infections)[ls_medicated]
@@ -819,16 +819,14 @@ calculate_successful_treatments <- function(
     renderer,
     int_name){
   
-  #+++ DRUG EFFICACY +++#
-  #+++++++++++++++++++++#
+  # Drug Efficacy
   effectively_treated_index <- bernoulli_multi_p(parameters$drug_efficacy[drugs])
   effectively_treated <- bitset_at(target, effectively_treated_index)
   bs_drugs <- drugs[effectively_treated_index]
   n_drug_efficacy_failures <- target$size() - effectively_treated$size()
   renderer$render(paste0('n_', int_name, 'drug_efficacy_failures'), n_drug_efficacy_failures, timestep)
   
-  #+++ ANTIMALARIAL RESISTANCE +++#
-  #+++++++++++++++++++++++++++++++#
+  # Antimalarial Resistance
   if(parameters$antimalarial_resistance) {
     resistance_parameters <- get_antimalarial_resistance_parameters(
       parameters = parameters,
@@ -836,8 +834,7 @@ calculate_successful_treatments <- function(
       timestep = timestep
     )
     
-    #+++ EARLY TREATMENT FAILURE +++#
-    #+++++++++++++++++++++++++++++++#
+    # Early Treatment Failure
     early_treatment_failure_probability <- resistance_parameters$artemisinin_resistance_proportion * resistance_parameters$early_treatment_failure_probability
     successfully_treated_indices <- bernoulli_multi_p(p = 1 - early_treatment_failure_probability)
     successfully_treated <- bitset_at(effectively_treated, successfully_treated_indices)
@@ -846,8 +843,7 @@ calculate_successful_treatments <- function(
     bs_drugs <- bs_drugs[successfully_treated_indices]
     dt_slow_parasite_clearance <- resistance_parameters$dt_slow_parasite_clearance[successfully_treated_indices]
     
-    #+++ SLOW PARASITE CLEARANCE +++#
-    #+++++++++++++++++++++++++++++++#
+    # Slow Parasite Clearance
     slow_parasite_clearance_probability <- resistance_parameters$artemisinin_resistance_proportion[successfully_treated_indices] *
       resistance_parameters$slow_parasite_clearance_probability[successfully_treated_indices]
     slow_parasite_clearance_indices <- bernoulli_multi_p(p = slow_parasite_clearance_probability)
@@ -863,7 +859,8 @@ calculate_successful_treatments <- function(
     successfully_treated_list <- list(
       bs_drugs = bs_drugs,
       successfully_treated = successfully_treated,
-      dt_spc_combined = dt_spc_combined)
+      dt_spc_combined = dt_spc_combined
+    )
     
   } else {
     
@@ -1025,7 +1022,7 @@ severe_immunity <- function(age, acquired_immunity, maternal_immunity, parameter
   parameters$theta0 * (parameters$theta1 + (1 - parameters$theta1) / (
     1 + fv * (
       (acquired_immunity + maternal_immunity) / parameters$iv0) ** parameters$kv
-    )
+  )
   )
 }
 

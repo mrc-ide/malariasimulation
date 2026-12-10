@@ -19,8 +19,34 @@
 #' @param iaa age breaks for average acquired antiparasite immunity (pv only); default = NULL
 #' @param iam age breaks for average maternal antiparasite immunity (pv only); default = NULL
 #' @param hypnozoites age breaks for average hypnozoite batches (pv only); default = NULL
-#' @export
 #'
+#' @section Parameters set:
+#' For each age-break argument supplied, this function sets
+#' \code{<name>_rendering_min_ages} and \code{<name>_rendering_max_ages}
+#' (all values in timesteps, ranges inclusive). Outputs that are not set are
+#' turned off, except prevalence, which defaults to ages 2 to 10 years (see
+#' below). The parameters are:
+#'
+#' * age_group_rendering_min_ages / _max_ages - population size outputs
+#' * incidence_rendering_min_ages / _max_ages - incidence outputs (includes
+#' asymptomatic microscopy +)
+#' * clinical_incidence_rendering_min_ages / _max_ages - clinical incidence
+#' outputs (symptomatic)
+#' * severe_incidence_rendering_min_ages / _max_ages - severe incidence outputs
+#' * prevalence_rendering_min_ages / _max_ages - light microscopy and PCR
+#' prevalence outputs; default = 730 / 3650
+#' * n_with_hypnozoites_rendering_min_ages / _max_ages - number with hypnozoites
+#' (p.v only)
+#' * ib_rendering_min_ages / _max_ages - blood immunity (p.f only)
+#' * id_rendering_min_ages / _max_ages - acquired detectability immunity (p.f only)
+#' * ica_rendering_min_ages / _max_ages - acquired clinical immunity
+#' * icm_rendering_min_ages / _max_ages - maternal clinical immunity
+#' * iva_rendering_min_ages / _max_ages - acquired severe immunity (p.f only)
+#' * ivm_rendering_min_ages / _max_ages - maternal severe immunity (p.f only)
+#' * iaa_rendering_min_ages / _max_ages - acquired antiparasite immunity (p.v only)
+#' * iam_rendering_min_ages / _max_ages - maternal antiparasite immunity (p.v only)
+#' * hypnozoites_rendering_min_ages / _max_ages - average hypnozoite batches (p.v only)
+#' @export
 set_epi_outputs <- function(parameters,
                             age_group = NULL,
                             incidence = NULL,

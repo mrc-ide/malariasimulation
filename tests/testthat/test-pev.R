@@ -570,7 +570,7 @@ test_that('Mass efficacy listener works correctly', {
 })
 
 test_that('Mass dose events are not ruined by lazy evaluation', {
-  parameters <- get_parameters(list(pev_doses = c(0, 7)))
+  parameters <- get_parameters()
 
   parameters <- set_mass_pev(
     parameters,
@@ -579,6 +579,7 @@ test_that('Mass dose events are not ruined by lazy evaluation', {
     coverages = 0.8,
     min_ages = c(1, 2, 3, 18) * 365,
     max_ages = (c(1, 2, 3, 18) + 1) * 365 - 1,
+    pev_doses = c(0, 7),
     min_wait = 0,
     booster_spacing = c(1, 6, 12) * 30,
     booster_coverage = matrix(c(.9, .8, .7), nrow=1, ncol=3),

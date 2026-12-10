@@ -129,7 +129,7 @@ set_bednets <- function(
 #' With nrows=length(timesteps), ncols=length(species)
 #' @param ms_theta matrix of deterrence parameters per timestep 
 #' With nrows=length(timesteps), ncols=length(species)
-#' @param ms_gamma matrix of deterrence parameters per timestep 
+#' @param ms_gamma matrix of deterrence parameters per timestep
 #' With nrows=length(timesteps), ncols=length(species)
 #' @export
 set_spraying <- function(
@@ -181,7 +181,7 @@ set_spraying <- function(
 #' carrying capacity for each species
 #' 
 #' @param parameters the model parameters
-#' @param timesteps vector of timesteps for each rescale change
+#' @param timesteps vector of timesteps for each rescale change. Sets carrying_capacity_timesteps.
 #' @param carrying_capacity_scalers matrix of scaling factors to scale the baseline 
 #' carrying capacity for each species with nrows = length(timesteps),
 #'  ncols = length(species)

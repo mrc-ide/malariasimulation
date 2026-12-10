@@ -96,6 +96,7 @@ r21_booster_profile <- create_pev_profile(
 #' @param timesteps a vector of timesteps for each change in coverage
 #' @param age the age when an individual will receive the first dose of the
 #' vaccine (in timesteps)
+#' @param pev_doses a vector of days for the primary series dosing schedule (default = c(0, 1.5 * 30, 3 * 30))
 #' @param min_wait the minimum acceptable time since the last vaccination (in
 #' timesteps); When seasonal_boosters = TRUE, this represents the minimum time
 #' between an individual receiving the final dose and the first booster. When using
@@ -113,6 +114,7 @@ set_pev_epi <- function(
   coverages,
   timesteps,
   age,
+  pev_doses = c(0, 1.5 * 30, 3 * 30),
   min_wait,
   booster_spacing,
   booster_coverage,
@@ -164,6 +166,7 @@ set_pev_epi <- function(
 
   # Set the EPI strategy
   parameters$pev <- TRUE
+  parameters$pev_doses <- pev_doses
   parameters$pev_epi_coverages <- coverages
   parameters$pev_epi_timesteps <- timesteps
   parameters$pev_epi_age <- age
@@ -184,11 +187,12 @@ set_pev_epi <- function(
 #' @param profile a list of details for the vaccine profile, create with `create_pev_profile`
 #' @param timesteps a vector of timesteps for each round of vaccinations
 #' @param coverages the coverage for each round of vaccinations
+#' @param min_ages for the target population, inclusive (in timesteps)
+#' @param max_ages for the target population, inclusive (in timesteps)
+#' @param pev_doses a vector of days for the primary series dosing schedule (default = c(0, 1.5 * 30, 3 * 30))
 #' @param min_wait the minimum acceptable time since the last vaccination (in timesteps);
 #' When using both set_mass_pev and set_pev_epi, this represents the minimum
 #' time between an individual being vaccinated under one scheme and vaccinated under another.
-#' @param min_ages for the target population, inclusive (in timesteps)
-#' @param max_ages for the target population, inclusive (in timesteps)
 #' @param booster_spacing the timesteps (following the final primary dose) at which booster vaccinations are administered
 #' @param booster_coverage a matrix of coverages (timesteps x boosters) specifying the proportion the previously vaccinated population to continue receiving booster doses. The rows of the matrix must be the same size as `timesteps`. The columns of the matrix must be the same size as `booster_spacing`.
 #' @param booster_profile list of lists representing each booster profile, the outer list must be the same length as `booster_spacing`. Create vaccine profiles with `create_pev_profile`
@@ -200,6 +204,7 @@ set_mass_pev <- function(
   coverages,
   min_ages,
   max_ages,
+  pev_doses = c(0, 1.5 * 30, 3 * 30),
   min_wait,
   booster_spacing,
   booster_coverage,
@@ -240,6 +245,7 @@ set_mass_pev <- function(
 
   # Set the mass vaccination strategy
   parameters$pev <- TRUE
+  parameters$pev_doses <- pev_doses
   parameters$mass_pev_timesteps <- timesteps
   parameters$mass_pev_coverages <- coverages
   parameters$mass_pev_min_ages <- min_ages

@@ -13,6 +13,21 @@
 #' @param late_parasitological_failure_probability vector of updates to the proportion of partner-drug-resistant infections that result in late parasitological failure
 #' @param reinfection_during_prophylaxis_probability vector of updates to the proportion of partner-drug-resistant infections that result in reinfection during prophylaxis
 #' @param slow_parasite_clearance_time single value representing the mean time individual's experiencing slow parasite clearance reside in the treated state
+#'
+#' @section Parameters set:
+#' Antimalarial resistance is off by default (antimalarial_resistance = FALSE).
+#' This function switches it on and adds an entry for \code{drug} to each of:
+#'
+#' * antimalarial_resistance_drug - drugs for which resistance is parameterised
+#' * antimalarial_resistance_timesteps - time steps on which resistance updates occur
+#' * artemisinin_resistance_proportion - proportions of infections resistant to the artemisinin component of a given drug
+#' * partner_drug_resistance_proportion - proportions of infections resistant to the partner drug component of a given drug
+#' * slow_parasite_clearance_probability - probabilities of slow parasite clearance for a given drug
+#' * early_treatment_failure_probability - probabilities of early treatment failure for a given drug
+#' * late_clinical_failure_probability - probabilities of late clinical failure for a given drug
+#' * late_parasitological_failure_probability - probabilities of late parasitological failure for a given drug
+#' * reinfection_during_prophylaxis_probability - probabilities of reinfection during prophylaxis for a given drug
+#' * dt_slow_parasite_clearance - the delay for humans experiencing slow parasite clearance to move from state Tr to S
 #' @export
 set_antimalarial_resistance <- function(parameters,
                                         drug,

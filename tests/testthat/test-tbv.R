@@ -86,6 +86,7 @@ test_that('TBA is calculated correctly', {
 test_that('account_for_tbv integrates tbv functions correctly', {
   timestep <- 55
   parameters <- get_parameters(list(human_population = 5))
+  parameters <- set_tbv(parameters, timesteps = 50, coverages = 1, ages = 0:100)
   events <- create_events(parameters)
   variables <- create_variables(parameters)
   variables$state <- individual::CategoricalVariable$new(

@@ -226,14 +226,20 @@ create_processes <- function(
         renderer,
         variables$hypnozoites,
         parameters
-      ),
-      hypnozoite_prevalence_age_group_renderer = create_n_with_hypnozoites_age_renderer_process(
-        variables$hypnozoites,
-        variables$birth,
-        parameters,
-        renderer
       )
     )
+
+    if (length(parameters$n_with_hypnozoites_rendering_min_ages) > 0) {
+      processes <- c(
+        processes,
+        hypnozoite_prevalence_age_group_renderer = create_n_with_hypnozoites_age_renderer_process(
+          variables$hypnozoites,
+          variables$birth,
+          parameters,
+          renderer
+        )
+      )
+    }
   }
 
   processes <- c(
@@ -247,26 +253,60 @@ create_processes <- function(
       renderer,
       imm_var_names,
       variables[imm_var_names]
-    ),
-    prevalence_renderer = create_prevalence_renderer(
-      variables$state,
-      variables$birth,
-      variables$id,
-      parameters,
-      renderer
-    ),
-    age_group_renderer = create_age_group_renderer(
-      variables$birth,
-      parameters,
-      renderer
-    ),
-    age_aggregated_immunity_renderer = create_age_variable_mean_renderer_process(
-      imm_var_names[paste0(imm_var_names,"_rendering_min_ages") %in% names(parameters)],
-      variables[imm_var_names[paste0(imm_var_names,"_rendering_min_ages") %in% names(parameters)]],
-      variables$birth,
-      parameters,
-      renderer
-    ),
+    )
+  )
+
+  # Age-grouped outputs are only rendered when they have been requested, either
+  # by default (2-10 year prevalence) or with set_epi_outputs()
+  if (length(parameters$prevalence_rendering_min_ages) > 0) {
+    processes <- c(
+      processes,
+      prevalence_renderer = create_prevalence_renderer(
+        variables$state,
+        variables$birth,
+        variables$id,
+        parameters,
+        renderer
+      )
+    )
+  }
+
+  age_group_outputs <- c(
+    'prevalence',
+    'incidence',
+    'clinical_incidence',
+    'severe_incidence',
+    'age_group'
+  )
+  if (any(lengths(parameters[paste0(age_group_outputs, '_rendering_min_ages')]) > 0)) {
+    processes <- c(
+      processes,
+      age_group_renderer = create_age_group_renderer(
+        variables$birth,
+        parameters,
+        renderer
+      )
+    )
+  }
+
+  age_imm_var_names <- imm_var_names[
+    lengths(parameters[paste0(imm_var_names, '_rendering_min_ages')]) > 0
+  ]
+  if (length(age_imm_var_names) > 0) {
+    processes <- c(
+      processes,
+      age_aggregated_immunity_renderer = create_age_variable_mean_renderer_process(
+        age_imm_var_names,
+        variables[age_imm_var_names],
+        variables$birth,
+        parameters,
+        renderer
+      )
+    )
+  }
+
+  processes <- c(
+    processes,
     mosquito_state_renderer = create_compartmental_rendering_process(
       renderer,
       solvers,

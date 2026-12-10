@@ -51,6 +51,22 @@ CQ_TQ_params_vivax <- c(1, 0.5, 5, 20, 0.713, 5, 30)
 #'
 #' @param parameters the model parameters
 #' @param drugs a list of drug parameters, can be set using presets
+#'
+#' @section Parameters set:
+#' No drugs are available by default. Each element of \code{drugs} sets one
+#' entry, in this order, of:
+#'
+#' * drug_efficacy - efficacies of the drugs
+#' * drug_rel_c - relative onward infectiousness values of the drugs
+#' * drug_prophylaxis_shape - shape parameters for the weibull curves that model
+#' prophylaxis for each drug
+#' * drug_prophylaxis_scale - scale parameters for the weibull curves that model
+#' prophylaxis for each drug
+#' * drug_hypnozoite_efficacy - efficacies against hypnozoites (p.v only)
+#' * drug_hypnozoite_prophylaxis_shape - shape parameters for the weibull curves
+#' that model prophylaxis against hypnozoite batch formation (days; p.v only)
+#' * drug_hypnozoite_prophylaxis_scale - scale parameters for the weibull curves
+#' that model prophylaxis against hypnozoite batch formation (days; p.v only)
 #' @export
 set_drugs <- function(parameters, drugs) {
   stopifnot("is.list(drugs) is not TRUE" = is.list(drugs))
@@ -94,6 +110,14 @@ set_drugs <- function(parameters, drugs) {
 #' @param drug the index of the drug to set as a treatment
 #' @param timesteps vector of timesteps for each coverage change
 #' @param coverages vector of coverages for this drug
+#'
+#' @section Parameters set:
+#' Clinical treatment is off by default. Each call adds to:
+#'
+#' * clinical_treatment_drugs - the drugs that are available for clinically
+#' diseased individuals (these values refer to the index in drug_* parameters)
+#' * clinical_treatment_timesteps - the timesteps of coverage changes for each drug
+#' * clinical_treatment_coverages - the coverage values for each drug
 #' @export
 set_clinical_treatment <- function(parameters, drug, timesteps, coverages) {
   stopifnot(all(coverages >= 0) && all(coverages <= 1))
@@ -105,6 +129,8 @@ set_clinical_treatment <- function(parameters, drug, timesteps, coverages) {
   if (length(drug_index) == 0) {
     drug_index <- length(parameters$clinical_treatment_drugs) + 1
   }
+  
+  parameters$treatment <- TRUE
   parameters$clinical_treatment_drugs[[drug_index]] <- drug
   parameters$clinical_treatment_timesteps[[drug_index]] <- timesteps
   parameters$clinical_treatment_coverages[[drug_index]] <- coverages

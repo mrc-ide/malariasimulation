@@ -81,11 +81,12 @@ test_that('PEV intervention can be added when resuming', {
       min_wait = 5,
       min_ages = 365*10,
       max_ages = 365*60,
+      pev_doses = c(0, 45, 90),
       booster_spacing = NULL,
       booster_coverage = NULL,
       booster_profile = NULL)
   }
-  base <- get_parameters(overrides=list(pev_doses=c(0, 45, 90)))
+  base <- get_parameters()
 
   data <- test_resume(
     warmup_parameters = base,

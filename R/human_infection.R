@@ -725,7 +725,7 @@ calculate_treated <- function(
     renderer
 ) {
   
-  if(clinical_infections$size() == 0) {
+  if(clinical_infections$size() == 0 | isFALSE(parameters$treatment)) {
     return(individual::Bitset$new(parameters$human_population))
   }
   

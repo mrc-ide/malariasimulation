@@ -173,6 +173,9 @@
 #' * blood_meal_rates - the blood meal rates for each species; default = 1/3
 #' * Q0 - proportion of blood meals taken on humans; default = 0.92
 #' * foraging_time - time spent taking blood meals; default = 0.69
+#' * phi_indoors - proportion of bites taken indoors; default = 0.9
+#' * phi_bednets - proportion of bites taken in bed; default = 0.85
+#' * k0 - proportion of females bloodfed with no net; default = 0.699
 #'
 #' seasonality and carrying capacity parameters:
 #' please set flexible carrying capacity using the convenience function
@@ -186,8 +189,6 @@
 #' instars; default = 13.25
 #' * rainfall_floor - the minimum rainfall value (must be above 0); default 0.001
 #' * carrying_capacity; default = FALSE
-#' * carrying_capacity_timesteps; default = NULL
-#' * carrying_capacity_values; default = NULL#'
 #'
 #' parasite incubation periods:
 #'
@@ -202,22 +203,11 @@
 #' * init_hyp - initial hypnozoite batch number; default = 0
 #' * kmax - maximum number of hypnozoite batches for use in the equilibrium solution; default = 10
 #' 
+#' All intervention-specific parameters can be found in the helper function documentation
+#' 
 #' treatment parameters:
 #' please set treatment parameters with the convenience functions
 #' \code{\link{set_drugs}} and \code{\link{set_clinical_treatment}}
-#'
-#' * drug_efficacy - a vector of efficacies for available drugs; default = turned off
-#' * drug_rel_c - a vector of relative onward infectiousness values for drugs; default = turned off
-#' * drug_prophylaxis_shape - a vector of shape parameters for weibull curves to
-#' model prophylaxis for each drug; default = turned off
-#' * drug_prophylaxis_scale - a vector of scale parameters for weibull curves to
-#' model prophylaxis for each drug; default = turned off
-#' * drug_hypnozoite_efficacy - a vector of efficacies targeting hypnozoites; default = turned off
-#' * drug_hypnozoite_prophylaxis_shape - a vector of shape parameters for weibull curves to model prophylaxis against hypnozoite batch formation (days); default = turned off
-#' * drug_hypnozoite_prophylaxis_scale - a vector of scale parameters for weibull curves to model prophylaxis against hypnozoite batch formation (days); default = turned off
-#' * clinical_treatment_drugs - a vector of drugs that are available for
-#' clinically diseased (these values refer to the index in drug_* parameters); default = NULL, NULL, NULL
-#' * clinical_treatment_coverage - a vector of coverage values for each drug; default = NULL, NULL, NULL
 #'
 #' MDA, SMC and PMC parameters:
 #' please set these parameters with the convenience functions
@@ -225,106 +215,41 @@
 #' with \code{\link{peak_season_offset}}
 #'
 #' bednet, irs and mosquito feeding cycle parameters:
-#' please set vector control strategies using \code{\link{set_bednets}} and \code{\link{set_spraying}}
-#'
-#' * bednets - boolean for if bednets are enabled; default = FALSE
-#' * phi_bednets - proportion of bites taken in bed; default = 0.85
-#' * k0 - proportion of females bloodfed with no net; default = 0.699
-#' * spraying - boolean for if indoor spraying is enabled; default = FALSE
-#' * phi_indoors - proportion of bites taken indoors; default = 0.90
-#'
+#' please set vector control strategies using \code{\link{set_bednets}} and \code{\link{set_spraying}};
+#' (bednets and spraying default to FALSE; switching them on also sets
+#' phi_bednets, phi_indoors and k0, see those functions for defaults. These
+#' baseline values can also be given as overrides.)
 #'
 #' PEV parameters:
 #' please set vaccine strategies with the convenience functions
 #' \code{\link{set_pev_epi}} and \code{\link{set_mass_pev}}
-#'
-#' * pev_doses - the dosing schedule before the vaccine takes effect; default =
-#' c(0, 1.5 * 30, 3 * 30)
-#' default = 365
+#' (these also set the default dosing schedule, pev_doses)
 #'
 #' TBV parameters:
-#' please set TBV parameters with the convenience functions in
-#' \code{\link{set_tbv}}
+#' please set TBV strategies with the convenience function
+#' \code{\link{set_tbv}} (tbv defaults to FALSE; switching it on also sets the
+#' TBV efficacy and antibody parameters, see \code{\link{set_tbv}}. These
+#' baseline values can also be given as overrides.)
 #'
-#' * tbv_mt - effect on treated infectiousness; default = 35
-#' * tbv_md - effect on diseased infectiousness; default = 46.7
-#' * tbv_ma - effect on asymptomatic infectiousness; default = 3.6
-#' * tbv_mu - effect on subpatent infectiousness; default = 0.8
-#' * tbv_k  - scale parameter for effect on infectiousness; default = 0.9
-#' * tbv_tau - peak antibody parameter; default = 22
-#' * tbv_rho - antibody component parameter; default = 0.7
-#' * tbv_ds - antibody short-term delay parameter; default = 45
-#' * tbv_dl - antibody long-term delay parameter; default = 591
-#' * tbv_tra_mu - transmission reduction parameter; default = 12.63
-#' * tbv_gamma1 - transmission reduction parameter; default = 2.5
-#' * tbv_gamma2 - transmission reduction parameter; default = 0.06
-#' 
 #' Antimalarial resistance parameters:
 #' please set antimalarial resistance parameters with the convenience functions in
-#' \code{\link{set_antimalarial_resistance}}
-#' 
-#' * antimalarial_resistance - boolean for if antimalarial resistance is enabled; default = FALSE
-#' * antimalarial_resistance_drug - vector of drugs for which resistance can be parameterised; default = NULL
-#' * antimalarial_resistance_timesteps - vector of time steps on which resistance updates occur; default = NULL
-#' * artemisinin_resistant_proportion - vector of proportions of infections resistant to the artemisinin component of a given drug; default = NULL
-#' * partner_drug_resistance_proportion - vector of proportions of infections resistant to the parter drug component of a given drug; default = NULL
-#' * slow_parasite_clearance_probability - vector of probabilities of slow parasite clearance for a given drug; default = NULL
-#' * early_treatment_failure_probability - vector of probabilities of early treatment failure for a given drug; default = NULL
-#' * late_clinical_failure_probability - vector of probabilities of late clinical failure for a given drug; default = NULL
-#' * late_parasitological_failure_probability - vector of probabilities of late parasitological failure for a given drug; default = NULL
-#' * reinfection_during_prophylaxis_probability - vector of probabilities of reinfection during prophylaxis for a given drug; default = NULL
-#' * dt_slow_parasite_clearance - the delay for humans experiencing slow parasite clearance to move from state Tr to S; default = NULL
+#' \code{\link{set_antimalarial_resistance}}; Antimalarial resistance is off by
+#' default (antimalarial_resistance = FALSE).
 #'
 #' rendering:
 #' All values are in timesteps and all ranges are inclusive.
 #' Please set rendered age groups using the convenience function
-#' 
-#' * age_group_rendering_min_ages - the minimum ages for population size outputs; default = turned off
-#' * age_group_rendering_max_ages - the corresponding max ages; default = turned off
-#' * incidence_rendering_min_ages - the minimum ages for incidence
-#' outputs (includes asymptomatic microscopy +); default = turned off
-#' * incidence_rendering_max_ages - the corresponding max ages; default = turned off
-#' * clinical_incidence_rendering_min_ages - the minimum ages for clinical incidence outputs (symptomatic); default = 0
-#' * clinical_incidence_rendering_max_ages - the corresponding max ages; default = 1825
-#' * severe_incidence_rendering_min_ages - the minimum ages for severe incidence
-#' outputs; default = turned off
-#' * severe_incidence_rendering_max_ages - the corresponding max ages; default = turned off
-#' * prevalence_rendering_min_ages - the minimum ages for clinical prevalence
-#' outputs; default = 730
-#' * prevalence_rendering_max_ages - the corresponding max ages; default = 3650
-#' * n_with_hypnozoites_rendering_min_ages - the minimum ages for number with hypnozoites outputs (p.v only); default = numeric(0)
-#' * n_with_hypnozoites_rendering_max_ages - the corresponding max ages; default = numeric(0)
+#' \code{\link{set_epi_outputs}}. Only light microscopy and PCR prevalence
+#' outputs for ages 2 to 10 years are rendered by default
+#' (prevalence_rendering_min_ages = 730, prevalence_rendering_max_ages = 3650).
 #'
-#' Age structured mean immunity (/hyponozoite) rendering:
-#' 
-#' * ib_rendering_min_ages - the minimum ages for blood immunity outputs (p.f only); default = numeric(0)
-#' * ib_rendering_max_ages - the corresponding max ages; default = numeric(0)
-#' * id_rendering_min_ages - the minimum ages for acquired detectability immunity (p.f); default = numeric(0)
-#' * id_rendering_max_ages - the corresponding max ages; default = numeric(0)
-#' * iaa_rendering_min_ages - the minimum ages for antiparasite immunity (p.v only); default = numeric(0)
-#' * iam_rendering_max_ages - the corresponding max ages; default = numeric(0)
-#' * ica_rendering_min_ages - the minimum ages for acquired clinical immunity outputs; default = numeric(0)
-#' * ica_rendering_max_ages - the corresponding max ages; default = numeric(0)
-#' * iva_rendering_min_ages - the minimum ages for acquired severe immunity outputs (p.f only); default = numeric(0)
-#' * iva_rendering_max_ages - the corresponding max ages; default = numeric(0)
-#' * idm_rendering_min_ages - the minimum ages for maternal antiparasite immunity outputs (p.v only); default = numeric(0)
-#' * idm_rendering_max_ages - the corresponding max ages; default = numeric(0)
-#' * icm_rendering_min_ages - the minimum ages for maternal clinical immunity outputs; default = numeric(0)
-#' * icm_rendering_max_ages - the corresponding max ages; default = numeric(0)
-#' * ivm_rendering_min_ages - the minimum ages for maternal severe immunity outputs (p.f only); default = numeric(0)
-#' * ivm_rendering_max_ages - the corresponding max ages; default = numeric(0)
-#' * hypnozoites_rendering_min_ages - the minimum ages average hypnozoite batches outputs (p.v only); default = numeric(0)
-#' * hypnozoites_rendering_max_ages - the corresponding max ages; default = numeric(0)
-#' 
 #' mixing:
-#'
 #' * rdt_intercept - the y intercept for the log logit relationship betweeen rdt
 #' and PCR prevalence; default = -0.968
 #' * rdt_coeff - the coefficient for the log logit relationship betweeen rdt
 #' and PCR prevalence; default = 1.186
 #' 
 #' miscellaneous:
-#'
 #' * mosquito_limit - the maximum number of mosquitoes to allow for in the
 #' simulation; default = 1.00E+05
 #' * individual_mosquitoes - boolean whether adult mosquitoes are modeled
@@ -391,118 +316,30 @@ get_parameters <- function(overrides = list(), parasite = "falciparum") {
       Q0                  = .92,
       foraging_time       = .69,
       beta     = 21.2,
+      phi_indoors = 0.9,
+      phi_bednets = 0.85,
+      k0 = 0.699,
       total_M  = 1000,
       init_foim= 0,
       # carrying capacity parameters
+      model_seasonality = FALSE,
       g0    = 2,
       g     = c(.3, .6, .9),
       h     = c(.1, .4, .7),
       gamma = 13.25,
-      model_seasonality = FALSE,
       rainfall_floor = 0.001,
-      # flexible carrying capacity
       carrying_capacity = FALSE,
-      carrying_capacity_timesteps = NULL,
-      carrying_capacity_values = NULL,
-      # treatment parameters
-      drug_efficacy          = numeric(0),
-      drug_rel_c             = numeric(0),
-      drug_prophylaxis_shape = numeric(0),
-      drug_prophylaxis_scale = numeric(0),
-      drug_hypnozoite_efficacy = numeric(0),
-      drug_hypnozoite_prophylaxis_shape = numeric(0),
-      drug_hypnozoite_prophylaxis_scale = numeric(0),
-      clinical_treatment_drugs     = list(),
-      clinical_treatment_timesteps = list(),
-      clinical_treatment_coverages = list(),
-      # MDA
+      # interventions
+      treatment = FALSE,
       mda = FALSE,
-      mda_drug = 0,
-      mda_timesteps = NULL,
-      mda_coverages = NULL,
-      mda_min_ages = -1,
-      mda_max_ages = -1,
       smc = FALSE,
-      smc_drug = 0,
-      smc_timesteps = NULL,
-      smc_coverages = NULL,
-      smc_min_ages = -1,
-      smc_max_ages = -1,
-      # PMC
       pmc = FALSE,
-      pmc_drug = 0,
-      pmc_timesteps = NULL,
-      pmc_coverages = NULL,
-      pcs_ages = -1,
-      # bed nets
       bednets = FALSE,
-      phi_bednets = .85,
-      k0 = .699,
-      # indoor spraying
       spraying = FALSE,
-      phi_indoors = .90,
-      # pev
       pev = FALSE,
-      pev_doses = c(0, 1.5 * 30, 3 * 30),
-      # tbv
       tbv = FALSE,
-      tbv_mt = 35,
-      tbv_md = 46.7,
-      tbv_ma = 3.6,
-      tbv_mu = 0.8,
-      tbv_k = 0.9,
-      tbv_tau = 22,
-      tbv_rho = .7,
-      tbv_ds = 45,
-      tbv_dl = 591,
-      tbv_tra_mu = 12.63,
-      tbv_gamma1 = 2.5,
-      tbv_gamma2 = .06,
-      tbv_timesteps = NULL,
-      tbv_coverages = NULL,
-      tbv_ages = NULL,
       # antimalarial resistance
       antimalarial_resistance = FALSE,
-      antimalarial_resistance_drug = NULL,
-      antimalarial_resistance_timesteps = NULL,
-      artemisinin_resistance_proportion = NULL,
-      partner_drug_resistance_proportion = NULL,
-      slow_parasite_clearance_probability = NULL,
-      early_treatment_failure_probability = NULL,
-      late_clinical_failure_probability = NULL,
-      late_parasitological_failure_probability = NULL,
-      reinfection_during_prophylaxis_probability = NULL,
-      dt_slow_parasite_clearance = NULL,
-      # rendering
-      age_group_rendering_min_ages = numeric(0),
-      age_group_rendering_max_ages = numeric(0),
-      incidence_rendering_min_ages = numeric(0),
-      incidence_rendering_max_ages = numeric(0),
-      clinical_incidence_rendering_min_ages = numeric(0),
-      clinical_incidence_rendering_max_ages = numeric(0),
-      severe_incidence_rendering_min_ages = numeric(0),
-      severe_incidence_rendering_max_ages = numeric(0),
-      prevalence_rendering_min_ages = 2 * 365,
-      prevalence_rendering_max_ages = 10 * 365,
-      n_with_hypnozoites_rendering_min_ages = numeric(0),
-      n_with_hypnozoites_rendering_max_ages = numeric(0),
-      # age structured average immunity (/hypnozoite) rendering
-      ib_rendering_min_ages = numeric(0),
-      ib_rendering_max_ages = numeric(0),
-      id_rendering_min_ages = numeric(0),
-      id_rendering_max_ages = numeric(0),
-      ica_rendering_min_ages = numeric(0),
-      ica_rendering_max_ages = numeric(0),
-      iva_rendering_min_ages = numeric(0),
-      iva_rendering_max_ages = numeric(0),
-      idm_rendering_min_ages = numeric(0),
-      idm_rendering_max_ages = numeric(0),
-      icm_rendering_min_ages = numeric(0),
-      icm_rendering_max_ages = numeric(0),
-      ivm_rendering_min_ages = numeric(0),
-      ivm_rendering_max_ages = numeric(0),
-      hypnozoites_rendering_min_ages = numeric(0),
-      hypnozoites_rendering_max_ages = numeric(0),
       # mixing
       rdt_intercept = -0.968,
       rdt_coeff = 1.186,
@@ -513,18 +350,24 @@ get_parameters <- function(overrides = list(), parasite = "falciparum") {
       r_tol = 1e-4,
       a_tol = 1e-4,
       ode_max_steps = 1e6,
-      progress_bar = FALSE
+      progress_bar = FALSE,
+      # rendering: only 2-10 year prevalence is output by default, see set_epi_outputs
+      prevalence_rendering_min_ages = 2 * 365,
+      prevalence_rendering_max_ages = 10 * 365
     )
   )
-  
+
   # Override parameters with any client specified ones
   if (!is.list(overrides)) {
     stop('overrides must be a list')
   }
-  
+
   for (name in names(overrides)) {
     if (!(name %in% names(parameters))) {
-      stop(paste('unknown parameter', name, sep=' '))
+      stop(paste0(
+        "unknown parameter ", name,
+        ". Intervention parameters should be set with the set_* functions"
+      ))
     }
     parameters[[name]] <- overrides[[name]]
   }

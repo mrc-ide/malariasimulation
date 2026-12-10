@@ -152,11 +152,11 @@ test_that('that age rendering works', {
   )
   
   parameters <- get_parameters(overrides = list(prevalence_rendering_min_ages = c(0, 1, 5) * year,
-                                                prevalence_rendering_max_ages = c(2, 5, 8) * year - 1,
-                                                incidence_rendering_min_ages = c(3, 5, 10) * year,
-                                                incidence_rendering_max_ages = c(10, 20, 100) * year - 1,
-                                                clinical_incidence_rendering_min_ages = c(0, 1, 5) * year,
-                                                clinical_incidence_rendering_max_ages = c(2, 5, 8) * year - 1))
+                                                prevalence_rendering_max_ages = c(2, 5, 8) * year - 1))
+  parameters$incidence_rendering_min_ages = c(3, 5, 10) * year
+  parameters$incidence_rendering_max_ages = c(10, 20, 100) * year - 1
+  parameters$clinical_incidence_rendering_min_ages = c(0, 1, 5) * year
+  parameters$clinical_incidence_rendering_max_ages = c(2, 5, 8) * year - 1
   
   renderer <- mock_render(1)
   process <- create_age_group_renderer(

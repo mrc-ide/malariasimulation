@@ -500,7 +500,7 @@ falciparum_infection_outcome_process_verbose <- function(
     }
     # print("verbose_treating_done")
     # flop
-    update_severe_disease(
+    update_severe_disease_verbose(
       timestep,
       infected_humans,
       variables,
@@ -940,6 +940,105 @@ update_severe_disease <- function(
   )
   develop_severe <- bernoulli_multi_p(theta)
   severe_infections <- bitset_at(infections, develop_severe)
+  incidence_renderer(
+    variables$birth,
+    renderer,
+    severe_infections,
+    'inc_severe_',
+    parameters$severe_incidence_rendering_min_ages,
+    parameters$severe_incidence_rendering_max_ages,
+    timestep
+  )
+  incidence_probability_renderer(
+    variables$birth,
+    renderer,
+    infections,
+    theta,
+    'inc_severe_',
+    parameters$severe_incidence_rendering_min_ages,
+    parameters$severe_incidence_rendering_max_ages,
+    timestep
+  )
+  boost_immunity(
+    variables$iva,
+    infections,
+    variables$last_boosted_iva,
+    timestep,
+    parameters$uv
+  )
+}
+#' @title Calculate severe infections and record output if wanted
+#' @description
+#' Sample severely infected humans who have been hospitalised from all infections.
+#'
+#' Note that the severe disease model is fitted to all infections, not clinical 
+#' disease, such that individuals may have severe disease but not clinical disease 
+#' and vice versa. Severe disease is not modelled to impact onward transmission, 
+#' including severe immunity which only impacts the probability of future severe
+#' infections, but is itself impacted by other modelled immunities that impact 
+#' the probability of infection.
+#' 
+#' Also note that the severe case outputs are only those that have been hospitalised,
+#' with the implicitly assumption that 80% of severe cases are hospitalised. To 
+#' generate all severe cases divide by 0.8 or use the malariaverse postie package.
+#' 
+#' Finally, this model does not account for the proportion of severe cases that 
+#' may be averted by treatment. This can also be accounted for using the 
+#' malariaverse postie package.
+#' @param timestep current timestep
+#' @param infections indices of all infected humans
+#' @param variables a list of all of the model variables
+#' @param parameters model parameters
+#' @param renderer model outputs
+#' @noRd
+update_severe_disease_verbose <- function(
+    timestep,
+    infections,
+    variables,
+    parameters,
+    renderer
+) {
+  age <- get_age(variables$birth$get_values(infections), timestep)
+  iva <- variables$iva$get_values(infections)
+  ivm <- variables$ivm$get_values(infections)
+  theta <- severe_immunity(
+    age,
+    iva,
+    ivm,
+    parameters
+  )
+  develop_severe <- bernoulli_multi_p(theta)
+  severe_infections <- bitset_at(infections, develop_severe)
+  if(parameters$infection_verbose){
+    min_birth <- timestep - parameters$upper_age_bound
+    max_birth <- timestep - parameters$lower_age_bound
+    recording_people <- severe_infections$copy()$and(variables$birth$get_index_of(a = min_birth, b = max_birth))
+    # print(recording_people$to_vector())
+    # flop
+    states <- variables$state$get_values(recording_people$to_vector())
+    personal_inds <- variables$personal_tracker_index$get_values(recording_people$to_vector())
+    n_new <- length(personal_inds)
+    if(n_new){
+      store <- parameters$output_env
+      if (store$capacity < store$n + n_new){
+        store$capacity <- as.integer(2L*store$capacity)
+        length(store$timestep) <- store$capacity
+        length(store$individual_index) <- store$capacity
+        length(store$process_index) <- store$capacity
+        length(store$state_index) <- store$capacity
+        length(store$next_state_index) <- store$capacity
+      }
+      idx_start <- store$n + 1L
+      idx_end <- store$n + n_new
+      idx <- idx_start:idx_end
+      store$timestep[idx] <- as.integer(timestep)
+      store$individual_index[idx] <- as.integer(personal_inds)
+      store$process_index[idx] <- as.integer(parameters$severe_disease_base_value)
+      store$state_index[idx] <- as.integer(match(states, parameters$state_list))
+      store$next_state_index[idx] <- as.integer(match("D", parameters$state_list))
+      store$n <- idx_end
+    }
+  }
   incidence_renderer(
     variables$birth,
     renderer,
